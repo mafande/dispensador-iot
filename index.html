@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispensador IoT</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Dispensador IoT</h1>
+        <p>Dispensador automático de comida para mascotas</p>
+    </header>
+
+    <main>
+
+        <section class="estado">
+            <h2>Estado del dispositivo</h2>
+            <p id="estadoConexion">Desconectado</p>
+        </section>
+
+        <section class="peso">
+            <h2>Comida disponible</h2>
+            <p><span id="valorPeso">--</span> gramos</p>
+        </section>
+
+        <section class="dispensador">
+            <h2>Control del dispensador</h2>
+            <button id="botonDispensar" disabled>DISPENSAR COMIDA</button>
+            <p id="resultadoDispensacion"></p>
+        </section>
+
+    </main>
+
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>

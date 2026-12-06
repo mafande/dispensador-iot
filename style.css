@@ -1,0 +1,95 @@
+
+/* Estilos generales */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f5f8;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Cabecera */
+header {
+    background-color: #263b50;
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 15px;
+    color: #dce5ed;
+}
+
+/* Contenido principal */
+main {
+    width: 90%;
+    max-width: 700px;
+    margin: 35px auto;
+}
+
+/* Tarjetas */
+section {
+    background-color: white;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+section h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    color: #263b50;
+}
+
+/* Estado de conexión */
+#estadoConexion {
+    color: #d9534f;
+    font-weight: bold;
+}
+
+/* Peso */
+#valorPeso {
+    font-size: 38px;
+    font-weight: bold;
+    color: #27845b;
+}
+
+/* Botón de dispensación */
+#botonDispensar {
+    background-color: #27845b;
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#botonDispensar:hover {
+    background-color: #1d6847;
+}
+
+#botonDispensar:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+
+#resultadoDispensacion {
+    margin-top: 15px;
+    font-weight: bold;
+}
