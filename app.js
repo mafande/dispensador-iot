@@ -31,21 +31,30 @@ let esp32Disponible = false;
 clienteMQTT.on("connect", function () {
     console.log("Conectado correctamente a mqtty");
 
-    document.getElementById("estadoConexion").textContent =
-        "Conectado";
+     // La web está conectada al broker
+    const estadoWeb = document.getElementById("estadoWeb");
+    estadoWeb.textContent = "OK";
+    estadoWeb.style.color = "#27845b";
 
-    document.getElementById("estadoConexion").style.color =
-        "#27845b";
+    // Al conectar, esperamos a recibir los estados actuales
+    esp32Disponible = false;
+    basculaDisponible = false;
+
+    actualizarEstadosSistema();
 
     // Suscribirse a los temas del dispensador
    // clienteMQTT.subscribe("dispensador/#", function (error) { --> con dispensador/# nos suscribimos a todos los temas tras 'dispensador' 
     clienteMQTT.subscribe(
         ["dispensador/respuesta", "dispensador/estado"],
         function (error) {
-        if (error) {
-            console.error("Error al suscribirse:", error);
-        } else {
-            console.log("Suscripción a los temas del dispensador realizada");
+            if (error) {
+                console.error("Error al suscribirse:", error);
+            } else {
+                console.log("Suscripción a los temas del dispensador realizada");
+                
+                // Solicitar al ESP32 que consulte el estado de la báscula
+                clienteMQTT.publish("dispensador/comando", "CONSULTAR_ESTADO");
+                console.log("Solicitud de actualización del estado enviada");
 
              // Solicitar el peso inmediatamente --> solo para pruebas
            // solicitarPeso();
@@ -56,30 +65,36 @@ clienteMQTT.on("connect", function () {
             }*/
 
             //intervaloConsultaPeso = setInterval(solicitarPeso, 5000); //solicita el peso cada 5 segundos. Solo pruebas
+            }
         }
-    });
-});
+    );
+});//fin de clienteMQTT.on("connect"...
 
 clienteMQTT.on("reconnect", function () {
     console.log("Intentando reconectar con mqtty...");
 
-    document.getElementById("estadoConexion").textContent =
-        "Reconectando...";
+    const estadoWeb = document.getElementById("estadoWeb");
+    estadoWeb.textContent = "Reconectando";
+    estadoWeb.style.color = "#d99a24";
 });
 
 clienteMQTT.on("offline", function () {
     console.log("Conexión MQTT desconectada");
 
-    document.getElementById("estadoConexion").textContent =
-        "Desconectado";
+    const estadoWeb = document.getElementById("estadoWeb");
+    estadoWeb.textContent = "DESCONECTADA";
+    estadoWeb.style.color = "#d9534f";
 
-    document.getElementById("estadoConexion").style.color =
-        "#d9534f";
+     // Sin conexión MQTT no podemos confirmar los estados del dispositivo
+    esp32Disponible = false;
+    basculaDisponible = false;
+
+    actualizarEstadosSistema();
 
     if (intervaloConsultaPeso !== null) {
     clearInterval(intervaloConsultaPeso);
     intervaloConsultaPeso = null;
-}
+    }
 });
 
 clienteMQTT.on("error", function (error) {
@@ -105,20 +120,20 @@ clienteMQTT.on("message", function (topic, payload) {
             esp32Disponible = true;
             console.log("ESP32 conectado"); 
         } else if (mensaje === "ESP32_DESCONECTADO") {//comprueba si el ESP32 se ha desconectado
-
-        esp32Disponible = false;
-        console.log("ESP32 desconectado");
+            esp32Disponible = false;
+            basculaDisponible = false;
+            console.log("ESP32 desconectado");
         
         } else if (mensaje === "BASCULA_LISTA") {//comprueba que la báscula esté lista
             basculaDisponible = true;
-            console.log("Bascula disponible");
+            console.log("Báscula disponible");
 
         } else if (mensaje === "BASCULA_ERROR") {
             basculaDisponible = false;
-            console.log("ERROR: Bascula no disponible");
+            console.log("ERROR: Báscula no disponible");
         }
 
-        actualizarEstadoBoton();
+        actualizarEstadosSistema();
     }
 
 // Comprobar las respuestas del dispensador
@@ -180,6 +195,34 @@ function actualizarEstadoBoton() {
     const boton = document.getElementById("botonDispensar");
 
     boton.disabled = !(esp32Disponible && basculaDisponible);
+}
+
+
+function actualizarEstadosSistema() {
+
+    const estadoESP32 = document.getElementById("estadoESP32");
+    const estadoBascula = document.getElementById("estadoBascula");
+
+    // Actualizar estado del ESP32
+    if (esp32Disponible) {
+        estadoESP32.textContent = "CONECTADO";
+        estadoESP32.style.color = "#27845b";
+    } else {
+        estadoESP32.textContent = "DESCONECTADO";
+        estadoESP32.style.color = "#d9534f";
+    }
+
+    // Actualizar estado de la báscula
+    if (basculaDisponible) {
+        estadoBascula.textContent = "LISTA";
+        estadoBascula.style.color = "#27845b";
+    } else {
+        estadoBascula.textContent = "NO DISPONIBLE";
+        estadoBascula.style.color = "#d9534f";
+    }
+
+    // Actualizar disponibilidad del botón
+    actualizarEstadoBoton();
 }
 
 
