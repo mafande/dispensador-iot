@@ -197,6 +197,23 @@ function actualizarEstadoBoton() {
     boton.disabled = !(esp32Disponible && basculaDisponible);
 }
 
+// Acción del botón para dispensar comida
+document.getElementById("botonDispensar").addEventListener("click", function () {
+
+    // Comprobar que el ESP32 y la báscula están disponibles
+    if (esp32Disponible && basculaDisponible) {
+
+        console.log("Enviando orden de dispensación...");
+
+        // Enviar la orden al ESP32 mediante MQTT
+        clienteMQTT.publish("dispensador/comando", "DISPENSAR");
+
+        // Mostrar mensaje en la web
+        document.getElementById("resultadoDispensacion").textContent =
+            "Orden de dispensación enviada";
+
+    }
+});
 
 function actualizarEstadosSistema() {
 
